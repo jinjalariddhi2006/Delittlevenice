@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --dlv-black: #090807;
+    --dlv-espresso: #17110e;
+    --dlv-gold: #c5a477;
+    --dlv-ivory: #f4ebdd;
+    --dlv-bronze: #8c7052;
+  }
+
+  html {
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+    background-color: #090807;
+    color: #f4ebdd;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #090807;
+    color: #f4ebdd;
+    overflow-x: clip;
+  }
+}
+
+.font-serif-display {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+.font-serif-editorial {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+/* Subtle cinema grain texture */
+.cinema-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* Museum fluted picture-frame border inspired by Reference 1 */
+.museum-frame-active {
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(197, 164, 119, 0.5),
+    inset 0 0 0 8px #5d4632,
+    inset 0 0 0 10px #8c7052;
+}
+
+.museum-frame-side {
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(140, 112, 82, 0.35),
+    inset 0 0 0 6px #3a2c20;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #090807;
+}
+::-webkit-scrollbar-thumb {
+  background: #3a2b22;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c5a477;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
