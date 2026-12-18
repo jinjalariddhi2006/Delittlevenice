@@ -169,18 +169,17 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Service Hours & Contact Row */}
-        <div className="pt-5 border-t border-[#C5A477]/15 flex flex-wrap items-center justify-center lg:justify-between gap-x-6 gap-y-2 text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#D8C5A8]/80 text-center">
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5">
-            {hours.map((h, idx) => (
-              <span key={idx} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <span className="text-[#C5A477]">{h.label}:</span>
-                <span>{h.time}</span>
-              </span>
-            ))}
-          </div>
+        {/* Service Hours & Contact (One by One Rows) */}
+        <div className="pt-5 border-t border-[#C5A477]/15 flex flex-col items-center lg:items-start gap-2 text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#D8C5A8]/80 text-center lg:text-left">
+          {hours.map((h, idx) => (
+            <p key={idx} className="inline-flex items-center gap-2">
+              <span className="text-[#C5A477]">{h.label}:</span>
+              <span>{h.time}</span>
+            </p>
+          ))}
 
-          <div className="inline-flex items-center gap-2 whitespace-nowrap">
+          <p className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2">
+            <span className="text-[#C5A477]">Phone:</span>
             <a
               href={`tel:${(settings.contact_number || "").replace(/\s+/g, "")}`}
               className="hover:text-[#F4EBDD] transition-colors"
@@ -198,7 +197,7 @@ export default function Footer() {
                 </a>
               </>
             )}
-          </div>
+          </p>
         </div>
 
         {/* Copyright & Address Row */}
