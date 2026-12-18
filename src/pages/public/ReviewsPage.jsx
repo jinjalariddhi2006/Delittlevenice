@@ -15,7 +15,7 @@ import {
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import SplitButton from "../../components/SplitButton";
-import ReviewTickerBar from "../../components/ReviewTickerBar";
+import ReviewSpotlightCarousel from "../../components/ReviewSpotlightCarousel";
 import { GUEST_REVIEWS, RATING_BREAKDOWN } from "../../data/reviewsData";
 import { DINING_ZONES } from "../../data/restaurantData";
 import { useRestaurantData } from "../../context/RestaurantDataContext";
@@ -296,8 +296,15 @@ export default function ReviewsPage() {
           </motion.div>
         </section>
 
-        {/* Review Scrolling Ticker Ribbon */}
-        <ReviewTickerBar />
+        {/* Center-Spotlight Scrolling Google Reviews Row */}
+        <section className="space-y-4">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <p className="text-xs sm:text-sm text-[#D8C5A8]/75">
+              {settings.rating || 4.3} on Google • Real guest dispatches from our Laskana–Kamrej sanctuary.
+            </p>
+          </div>
+          <ReviewSpotlightCarousel reviews={reviews} fadeColor="#090807" />
+        </section>
 
         {/* Single-Column Scrolling Google Reviews Wall */}
         <section className="max-w-4xl mx-auto px-5 sm:px-8 space-y-10">
