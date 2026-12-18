@@ -257,12 +257,6 @@ function DishDetailModal({ selected, onClose }) {
               >
                 <X className="w-4 h-4" />
               </button>
-
-              <div className="absolute bottom-4 right-4">
-                <span className="px-4 py-1.5 rounded-full bg-[#F4EBDD] text-[#090807] font-serif-editorial font-bold text-lg shadow-lg">
-                  {displayPrice}
-                </span>
-              </div>
             </div>
 
             {/* Dish Details & Price */}
