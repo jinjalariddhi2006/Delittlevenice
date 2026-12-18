@@ -5,6 +5,8 @@ import SplitButton from "./SplitButton";
 import { useRestaurantData } from "../context/RestaurantDataContext";
 import { formatInstagramHandle } from "../utils/formatters";
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 function InstagramIcon({ className = "w-4 h-4" }) {
   return (
     <svg
@@ -167,30 +169,42 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="pt-5 border-t border-[#C5A477]/15 flex flex-col lg:flex-row items-center justify-between gap-4 text-[10px] uppercase tracking-[0.18em] text-[#D8C5A8]/65 text-center lg:text-left">
-          <p>
-            © {new Date().getFullYear()} {settings.legal_name}. ALL RIGHTS RESERVED.
-          </p>
-          <p>
-            {hours.map((h) => `${h.label} ${h.time}`).join(" • ")} •{" "}
+        {/* Service Hours & Contact Row */}
+        <div className="pt-5 border-t border-[#C5A477]/15 flex flex-wrap items-center justify-center lg:justify-between gap-x-6 gap-y-2 text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#D8C5A8]/80 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5">
+            {hours.map((h, idx) => (
+              <span key={idx} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="text-[#C5A477]">{h.label}:</span>
+                <span>{h.time}</span>
+              </span>
+            ))}
+          </div>
+
+          <div className="inline-flex items-center gap-2 whitespace-nowrap">
             <a
               href={`tel:${(settings.contact_number || "").replace(/\s+/g, "")}`}
-              className="hover:text-[#F4EBDD]"
+              className="hover:text-[#F4EBDD] transition-colors"
             >
               {settings.contact_number}
             </a>
             {settings.secondary_phone && (
               <>
-                {" "}
-                /{" "}
+                <span className="text-[#C5A477]/60">/</span>
                 <a
                   href={`tel:${settings.secondary_phone.replace(/\s+/g, "")}`}
-                  className="hover:text-[#F4EBDD]"
+                  className="hover:text-[#F4EBDD] transition-colors"
                 >
                   {settings.secondary_phone}
                 </a>
               </>
             )}
+          </div>
+        </div>
+
+        {/* Copyright & Address Row */}
+        <div className="pt-4 border-t border-[#C5A477]/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] uppercase tracking-[0.18em] text-[#D8C5A8]/60 text-center sm:text-left">
+          <p>
+            © {CURRENT_YEAR} {settings.legal_name}. ALL RIGHTS RESERVED.
           </p>
           <p>{settings.short_address}</p>
         </div>
