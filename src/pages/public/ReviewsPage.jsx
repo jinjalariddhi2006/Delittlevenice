@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useRef } from "react";
 import {
   motion,
   useScroll,
@@ -7,7 +7,6 @@ import {
 } from "framer-motion";
 import {
   Star,
-  Quote,
   ExternalLink,
   Send,
   CheckCircle2,
@@ -45,61 +44,11 @@ function StarDisplay({ rating, size = "w-4 h-4" }) {
   );
 }
 
-function EditorialReviewCard({ review, index }) {
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.6, delay: (index % 3) * 0.08 }}
-      className="rounded-2xl bg-[#17110E]/90 border border-[#C5A477]/22 hover:border-[#C5A477]/65 transition-all duration-300 p-6 sm:p-7 space-y-4 shadow-[0_22px_55px_rgba(0,0,0,0.45)]"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <StarDisplay rating={review.rating} />
-        <span className="px-2.5 py-1 rounded-full bg-[#090807] border border-[#C5A477]/25 text-[10px] uppercase tracking-[0.18em] text-[#C5A477]">
-          {review.verifiedGoogle ? "Google Verified" : review.category}
-        </span>
-      </div>
-
-      <div className="space-y-2.5">
-        <Quote className="w-5 h-5 text-[#C5A477]/30" />
-        <p className="text-sm text-[#F4EBDD]/88 leading-relaxed">
-          “{review.reviewText}”
-        </p>
-      </div>
-
-      {review.ownerReply && (
-        <div className="p-3 rounded-xl bg-[#090807]/75 border border-[#C5A477]/18 text-xs text-[#D8C5A8]/80 italic">
-          <span className="not-italic text-[10px] uppercase tracking-[0.18em] text-[#C5A477] block mb-1">
-            Management Response
-          </span>
-          “{review.ownerReply}”
-        </div>
-      )}
-
-      <div className="pt-4 border-t border-[#C5A477]/15 flex items-end justify-between gap-3">
-        <div>
-          <h3 className="font-serif-display text-lg text-[#F4EBDD]">
-            {review.reviewerName}
-          </h3>
-          <p className="text-[11px] text-[#D8C5A8]/70 mt-0.5">
-            {review.zone} • {review.highlightDish}
-          </p>
-        </div>
-        <span className="text-[10px] uppercase tracking-[0.18em] text-[#C5A477]/75 shrink-0">
-          {review.publishedAt}
-        </span>
-      </div>
-    </motion.article>
-  );
-}
-
 export default function ReviewsPage() {
   const { settings } = useRestaurantData();
   const toast = useToast();
 
   const [reviews, setReviews] = useState(GUEST_REVIEWS);
-  const [activeFilter, setActiveFilter] = useState("All");
   const [submitted, setSubmitted] = useState(false);
 
   const [form, setForm] = useState({
@@ -125,11 +74,6 @@ export default function ReviewsPage() {
   });
   const heroParallaxY = useTransform(heroProgress, [0, 1], [0, 48]);
 
-  const filteredReviews = useMemo(() => {
-    if (activeFilter === "All") return reviews;
-    return reviews.filter((r) => r.category === activeFilter);
-  }, [reviews, activeFilter]);
-
   const handleSubmitReview = (e) => {
     e.preventDefault();
     if (!form.reviewerName.trim() || !form.reviewText.trim()) {
@@ -151,7 +95,6 @@ export default function ReviewsPage() {
 
     setReviews((prev) => [newReview, ...prev]);
     setSubmitted(true);
-    setActiveFilter("All");
     setForm({
       reviewerName: "",
       rating: 5,
@@ -160,7 +103,7 @@ export default function ReviewsPage() {
       category: "Ambience & Pods",
       reviewText: "",
     });
-    toast.success("Thank you! Your dining review has been added to our guest wall.");
+    toast.success("Thank you! Your dining review has been added to our guest carousel.");
   };
 
   return (
@@ -306,46 +249,6 @@ export default function ReviewsPage() {
           <ReviewSpotlightCarousel reviews={reviews} fadeColor="#090807" />
         </section>
 
-        {/* Single-Column Scrolling Google Reviews Wall */}
-        <section className="max-w-4xl mx-auto px-5 sm:px-8 space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#C5A477]/20 pb-6">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.26em] text-[#C5A477]">
-                Google Reviews & Guest Wall
-              </p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl text-[#F4EBDD] mt-1">
-                Browse By Dining Experience
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {REVIEW_CATEGORIES.map((cat) => {
-                const active = activeFilter === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setActiveFilter(cat)}
-                    className={`px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] transition-all cursor-pointer border ${
-                      active
-                        ? "bg-[#C5A477] text-[#090807] border-[#C5A477] font-semibold"
-                        : "bg-[#17110E] text-[#D8C5A8]/80 border-[#C5A477]/25 hover:border-[#C5A477]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-6">
-            {filteredReviews.map((rev, idx) => (
-              <EditorialReviewCard key={rev.id} review={rev} index={idx} />
-            ))}
-          </div>
-        </section>
-
         {/* Interactive Share Your Review Section */}
         <section
           id="share-review"
@@ -374,7 +277,7 @@ export default function ReviewsPage() {
               <div className="flex items-center gap-3 p-4 rounded-xl bg-[#C5A477]/15 border border-[#C5A477]/40 text-xs sm:text-sm text-[#F4EBDD]">
                 <CheckCircle2 className="w-5 h-5 text-[#C5A477] shrink-0" />
                 <span>
-                  Your review is now featured at the top of our Guest Wall above.
+                  Your review is now featured in the guest carousel above.
                 </span>
               </div>
             )}
