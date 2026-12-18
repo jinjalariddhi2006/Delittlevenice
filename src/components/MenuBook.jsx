@@ -6,6 +6,8 @@ import {
   BookOpen,
   Sparkles,
   RotateCcw,
+  X,
+  Eye,
 } from "lucide-react";
 import { formatDishPrice } from "../utils/formatters";
 
@@ -40,6 +42,7 @@ function buildBookPages(categories, menuItems) {
         categoryName: cat.name,
         subtitle: cat.subtitle || "House Selection",
         description: cat.description || "",
+        categoryImage: cat.image_url || "",
         isContinuation: i > 0,
         partLabel: totalChunks > 1 ? `Part ${i + 1}/${totalChunks}` : null,
         items: slice,
@@ -196,7 +199,123 @@ function CoverRightPage({ settings, onOpenBook, compact = false }) {
   );
 }
 
-function MenuDishPage({ page, side, restaurantName, compact = false }) {
+function DishDetailModal({ selected, onClose }) {
+  const dish = selected?.dish;
+  const imageSrc = dish?.image_url || selected?.fallbackImage || "";
+  const displayPrice = dish ? formatDishPrice(dish) : "";
+  const tag =
+    dish?.badge || (dish?.is_featured ? "Chef's Pick" : "House Special");
+
+  return (
+    <AnimatePresence>
+      {dish && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          className="fixed inset-0 z-[70] bg-[#090807]/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl overflow-hidden bg-[#17110E] border border-[#C5A477]/40 shadow-[0_32px_90px_rgba(0,0,0,0.85)]"
+          >
+            {/* Dish Image */}
+            <div className="relative aspect-[16/10] bg-[#0B0908] overflow-hidden">
+              {imageSrc ? (
+                <img
+                  src={imageSrc}
+                  alt={dish.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-xs uppercase tracking-[0.25em] text-[#C5A477]/60">
+                  De Little Venice
+                </div>
+              )}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(9,8,7,0.25) 0%, rgba(9,8,7,0.75) 100%)",
+                }}
+              />
+
+              <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#090807]/80 backdrop-blur-sm border border-[#C5A477]/35 text-[10px] uppercase tracking-[0.18em] text-[#D8C5A8]">
+                {tag}
+              </span>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close dish details"
+                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#090807]/80 hover:bg-[#C5A477] text-[#F4EBDD] hover:text-[#090807] border border-[#C5A477]/40 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="absolute bottom-4 right-4">
+                <span className="px-4 py-1.5 rounded-full bg-[#F4EBDD] text-[#090807] font-serif-editorial font-bold text-lg shadow-lg">
+                  {displayPrice}
+                </span>
+              </div>
+            </div>
+
+            {/* Dish Details & Price */}
+            <div className="p-6 sm:p-7 space-y-4">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.24em] text-[#C5A477]">
+                  {selected.categoryName} • {selected.subtitle}
+                </p>
+                <div className="flex items-baseline justify-between gap-4 mt-1.5">
+                  <h4 className="font-serif-display text-2xl sm:text-3xl text-[#F4EBDD] leading-snug">
+                    {dish.name}
+                  </h4>
+                  <span className="font-serif-editorial font-bold text-xl text-[#C5A477] shrink-0">
+                    {displayPrice}
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-sm text-[#D8C5A8]/85 leading-relaxed">
+                {dish.description ||
+                  "Prepared fresh to order in our 100% pure-vegetarian kitchen."}
+              </p>
+
+              <div className="pt-4 border-t border-[#C5A477]/18 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-[11px] uppercase tracking-[0.18em] text-[#C5A477]">
+                  {dish.is_jain_available
+                    ? "100% Pure Veg • Jain Option Available"
+                    : "100% Pure Vegetarian"}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-full bg-[#090807] hover:bg-[#C5A477] text-[#F4EBDD] hover:text-[#090807] border border-[#C5A477]/35 text-xs uppercase tracking-[0.16em] transition-colors cursor-pointer"
+                >
+                  Back to Menu
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function MenuDishPage({
+  page,
+  side,
+  restaurantName,
+  compact = false,
+  onSelectDish,
+}) {
   const quote =
     FOOTER_QUOTES[(page.pageNumber - 1) % FOOTER_QUOTES.length];
   const isLeft = side === "left";
@@ -249,7 +368,22 @@ function MenuDishPage({ page, side, restaurantName, compact = false }) {
               dish.badge || (dish.is_featured ? "Chef's Pick" : "House Special");
 
             return (
-              <article key={dish.id} className="group">
+              <article
+                key={dish.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => onSelectDish && onSelectDish(dish, page)}
+                onKeyDown={(e) => {
+                  if (
+                    onSelectDish &&
+                    (e.key === "Enter" || e.key === " ")
+                  ) {
+                    e.preventDefault();
+                    onSelectDish(dish, page);
+                  }
+                }}
+                className="group rounded-xl -mx-2.5 px-2.5 py-2 hover:bg-[#EFE5D3]/65 transition-colors cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#A4753E]"
+              >
                 <div className="flex items-baseline gap-2.5">
                   <h4 className="font-serif-display text-[15px] sm:text-[16.5px] font-bold text-[#17110E] group-hover:text-[#8C5E2A] transition-colors leading-snug">
                     {dish.name}
@@ -269,12 +403,19 @@ function MenuDishPage({ page, side, restaurantName, compact = false }) {
                   </p>
                 )}
 
-                <div className="flex items-center gap-2 mt-1.5">
-                  <span className="px-2 py-0.5 rounded bg-[#EFE5D3] border border-[#C5A477]/40 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#3B2E24]">
-                    {tag}
-                  </span>
-                  <span className="text-[11px] text-[#7D6C5B]">
-                    • {dish.is_jain_available ? "Jain Option" : "Pure Veg"}
+                <div className="flex items-center justify-between gap-2 mt-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded bg-[#EFE5D3] border border-[#C5A477]/40 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#3B2E24]">
+                      {tag}
+                    </span>
+                    <span className="text-[11px] text-[#7D6C5B]">
+                      • {dish.is_jain_available ? "Jain Option" : "Pure Veg"}
+                    </span>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] text-[#A4753E] opacity-75 group-hover:opacity-100 transition-opacity">
+                    <Eye className="w-3 h-3" />
+                    <span>Photo</span>
                   </span>
                 </div>
               </article>
@@ -421,6 +562,7 @@ export default function MenuBook({
   const [rawMobileIndex, setMobileIndex] = useState(0);
   const [flipState, setFlipState] = useState(null);
   const [mobileFlip, setMobileFlip] = useState({ dir: 1, key: 0 });
+  const [selectedDish, setSelectedDish] = useState(null);
   const flipCounterRef = useRef(0);
   const touchStartX = useRef(null);
 
@@ -492,8 +634,23 @@ export default function MenuBook({
     [mobileIndex, mobileSequence.length]
   );
 
+  const handleSelectDish = useCallback((dish, pageMeta) => {
+    setSelectedDish({
+      dish,
+      categoryName: pageMeta.categoryName,
+      subtitle: pageMeta.subtitle,
+      fallbackImage: pageMeta.categoryImage,
+    });
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (selectedDish) {
+        if (e.key === "Escape") {
+          setSelectedDish(null);
+        }
+        return;
+      }
       const tag = e.target?.tagName?.toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
       if (e.key === "ArrowRight") {
@@ -512,7 +669,7 @@ export default function MenuBook({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goSpread, goMobile, spreadIndex, mobileIndex]);
+  }, [goSpread, goMobile, spreadIndex, mobileIndex, selectedDish]);
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
@@ -553,6 +710,7 @@ export default function MenuBook({
             side="left"
             restaurantName={restaurantName}
             compact={compact}
+            onSelectDish={handleSelectDish}
           />
         );
       }
@@ -562,6 +720,7 @@ export default function MenuBook({
           side="right"
           restaurantName={restaurantName}
           compact={compact}
+          onSelectDish={handleSelectDish}
         />
       ) : (
         <BackCoverPage
@@ -572,7 +731,7 @@ export default function MenuBook({
         />
       );
     },
-    [settings, compact, restaurantName, goSpread, onOpenFullMenu]
+    [settings, compact, restaurantName, goSpread, onOpenFullMenu, handleSelectDish]
   );
 
   if (loading) {
@@ -930,6 +1089,7 @@ export default function MenuBook({
                     side="left"
                     restaurantName={restaurantName}
                     compact={compact}
+                    onSelectDish={handleSelectDish}
                   />
                 )}
                 {currentMobileItem.type === "back" && (
@@ -978,6 +1138,12 @@ export default function MenuBook({
           </button>
         </div>
       </div>
+
+      {/* Dish Photo, Details & Price Modal */}
+      <DishDetailModal
+        selected={selectedDish}
+        onClose={() => setSelectedDish(null)}
+      />
     </div>
   );
 }
