@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { Star, Quote, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import SplitButton from "./SplitButton";
+import ReviewTickerBar from "./ReviewTickerBar";
 import { GUEST_REVIEWS } from "../data/reviewsData";
 import { useRestaurantData } from "../context/RestaurantDataContext";
 
@@ -137,6 +138,11 @@ export default function ReviewsSection() {
             )}
           </div>
         </motion.div>
+      </div>
+
+      {/* Review Scrolling Ticker Ribbon */}
+      <div className="relative z-10 mb-10">
+        <ReviewTickerBar />
       </div>
 
       {/* Single Horizontal Scrolling Row */}

@@ -15,6 +15,7 @@ import {
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import SplitButton from "../../components/SplitButton";
+import ReviewTickerBar from "../../components/ReviewTickerBar";
 import { GUEST_REVIEWS, RATING_BREAKDOWN } from "../../data/reviewsData";
 import { DINING_ZONES } from "../../data/restaurantData";
 import { useRestaurantData } from "../../context/RestaurantDataContext";
@@ -294,6 +295,9 @@ export default function ReviewsPage() {
             </motion.div>
           </motion.div>
         </section>
+
+        {/* Review Scrolling Ticker Ribbon */}
+        <ReviewTickerBar />
 
         {/* Single-Column Scrolling Google Reviews Wall */}
         <section className="max-w-4xl mx-auto px-5 sm:px-8 space-y-10">
