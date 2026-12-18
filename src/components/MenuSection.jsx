@@ -67,22 +67,20 @@ export default function MenuSection({ onOpenFullMenu }) {
               <button
                 type="button"
                 onClick={() => setBookScope("curated")}
-                className={`px-4 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] transition-all cursor-pointer ${
-                  bookScope === "curated"
+                className={`px-4 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] transition-all cursor-pointer ${bookScope === "curated"
                     ? "bg-[#C5A477] text-[#0B0908] font-semibold"
                     : "text-[#D8C5A8]/75 hover:text-[#F4EBDD]"
-                }`}
+                  }`}
               >
                 Signature Book
               </button>
               <button
                 type="button"
                 onClick={() => setBookScope("all")}
-                className={`px-4 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] transition-all cursor-pointer ${
-                  bookScope === "all"
+                className={`px-4 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] transition-all cursor-pointer ${bookScope === "all"
                     ? "bg-[#C5A477] text-[#0B0908] font-semibold"
                     : "text-[#D8C5A8]/75 hover:text-[#F4EBDD]"
-                }`}
+                  }`}
               >
                 Complete Kitchen Book
               </button>
@@ -124,3 +122,4 @@ export default function MenuSection({ onOpenFullMenu }) {
     </section>
   );
 }
+

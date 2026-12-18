@@ -2,10 +2,6 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   Expand,
   X,
-  Play,
-  Pause,
-  LayoutGrid,
-  Sparkles,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -71,8 +67,6 @@ function GalleryPhotoCard({ img, onSelect, className = "" }) {
 export default function GalleryPage() {
   const { galleryImages, loading } = useRestaurantData();
   const [activeCategory, setActiveCategory] = useState("All");
-  const [viewMode, setViewMode] = useState("stream");
-  const [autoScroll, setAutoScroll] = useState(true);
   const [expanded, setExpanded] = useState(null);
 
   const filtered = useMemo(() => {
@@ -135,73 +129,22 @@ export default function GalleryPage() {
             </p>
           </div>
 
-          {/* Category Filter Pills & Auto-Scroll Controls */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {["All", ...GALLERY_CATEGORIES].map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-2 rounded-xl text-xs uppercase tracking-[0.16em] cursor-pointer transition-colors ${
-                    activeCategory === cat
-                      ? "bg-[#C5A477] text-[#090807] font-medium"
-                      : "bg-[#17110E] text-[#D8C5A8]/80 border border-[#C5A477]/25 hover:border-[#C5A477]"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              {viewMode === "stream" && (
-                <button
-                  type="button"
-                  onClick={() => setAutoScroll((v) => !v)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#17110E] border border-[#C5A477]/35 hover:border-[#C5A477] text-xs uppercase tracking-[0.16em] text-[#F4EBDD] cursor-pointer transition-colors"
-                >
-                  {autoScroll ? (
-                    <>
-                      <Pause className="w-3.5 h-3.5 text-[#C5A477]" />
-                      <span>Pause Scroll</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-3.5 h-3.5 text-[#C5A477]" />
-                      <span>Resume Scroll</span>
-                    </>
-                  )}
-                </button>
-              )}
-
-              <div className="inline-flex items-center p-0.5 rounded-xl bg-[#17110E] border border-[#C5A477]/25">
-                <button
-                  type="button"
-                  onClick={() => setViewMode("stream")}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] uppercase tracking-wider cursor-pointer transition-colors ${
-                    viewMode === "stream"
-                      ? "bg-[#C5A477] text-[#090807] font-semibold"
-                      : "text-[#D8C5A8]/75 hover:text-[#F4EBDD]"
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Auto Scroll</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("grid")}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] uppercase tracking-wider cursor-pointer transition-colors ${
-                    viewMode === "grid"
-                      ? "bg-[#C5A477] text-[#090807] font-semibold"
-                      : "text-[#D8C5A8]/75 hover:text-[#F4EBDD]"
-                  }`}
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>Grid</span>
-                </button>
-              </div>
-            </div>
+          {/* Category Filter Pills */}
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {["All", ...GALLERY_CATEGORIES].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-2 rounded-xl text-xs uppercase tracking-[0.16em] cursor-pointer transition-colors ${
+                  activeCategory === cat
+                    ? "bg-[#C5A477] text-[#090807] font-medium"
+                    : "bg-[#17110E] text-[#D8C5A8]/80 border border-[#C5A477]/25 hover:border-[#C5A477]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -221,9 +164,9 @@ export default function GalleryPage() {
               No photographs published in this category yet.
             </p>
           </div>
-        ) : viewMode === "stream" ? (
+        ) : (
           <div
-            data-paused={!autoScroll || Boolean(expanded)}
+            data-paused={Boolean(expanded)}
             className="marquee-group relative space-y-6"
           >
             {/* Soft Left & Right Edge Fades */}
@@ -259,16 +202,6 @@ export default function GalleryPage() {
             <p className="text-center text-[10px] uppercase tracking-[0.24em] text-[#D8C5A8]/60 pt-2">
               Hover any photo to pause • Click to inspect full view
             </p>
-          </div>
-        ) : (
-          <div className="px-5 sm:px-8 max-w-7xl mx-auto grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((img) => (
-              <GalleryPhotoCard
-                key={img.id}
-                img={img}
-                onSelect={setExpanded}
-              />
-            ))}
           </div>
         )}
       </main>

@@ -1,23 +1,89 @@
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import SplitButton from "./SplitButton";
+import ParticleMorphShowcase from "./ParticleMorphShowcase";
 import { useRestaurantData } from "../context/RestaurantDataContext";
+
+const MERGED_SPACES = [
+  {
+    src: "/images/ambience/pool-gazebo-day.jpg",
+    alt: "Daytime poolside sunken gazebo dining pavilion",
+    eyebrow: "Exterior Courtyard",
+    title: "Poolside Gazebos & Open Waters",
+    badge: "350+ Dining Seats",
+    span: "sm:col-span-2 lg:col-span-6 aspect-[16/10] lg:aspect-auto lg:h-[320px]",
+    featured: true,
+  },
+  {
+    src: "/images/ambience/chandelier-banquet.jpg",
+    alt: "Grand chandelier indoor dining and banquet hall",
+    eyebrow: "Indoor Sanctuary",
+    title: "Grand Chandelier Hall & Private Suites",
+    span: "lg:col-span-3 aspect-[4/3] lg:aspect-auto lg:h-[320px]",
+  },
+  {
+    src: "/images/ambience/venice-street-day.jpg",
+    alt: "Venice street-themed outdoor patio and European architecture",
+    eyebrow: "Via Venezia",
+    title: "European Arched Promenade & Live Bakery",
+    span: "lg:col-span-3 aspect-[4/3] lg:aspect-auto lg:h-[320px]",
+  },
+  {
+    src: "/images/ambience/floating-pods-night.jpg",
+    alt: "Illuminated floating dining pods at night",
+    eyebrow: "Twilight Water",
+    title: "Floating Dining Pods",
+    span: "lg:col-span-4 aspect-[4/3] lg:aspect-auto lg:h-[260px]",
+  },
+  {
+    src: "/images/ambience/golden-water-pods.jpg",
+    alt: "Golden lit waterfront dining pods",
+    eyebrow: "Canal Lounge",
+    title: "Golden Waterfront Pods",
+    span: "lg:col-span-4 aspect-[4/3] lg:aspect-auto lg:h-[260px]",
+  },
+  {
+    src: "/images/ambience/live-fire-bar-flair.jpg",
+    alt: "Live culinary and mocktail bar flair",
+    eyebrow: "Artisan Bar",
+    title: "Live Mocktail & Culinary Flair",
+    span: "lg:col-span-4 aspect-[4/3] lg:aspect-auto lg:h-[260px]",
+  },
+  {
+    src: "/images/ambience/pool-arches-day.jpg",
+    alt: "Poolside European arches",
+    eyebrow: "Colonnade",
+    title: "Poolside European Arches",
+    span: "lg:col-span-3 aspect-[4/3] lg:aspect-auto lg:h-[230px]",
+  },
+  {
+    src: "/images/ambience/twilight-sunken-pool.jpg",
+    alt: "Twilight sunken pool lounge seating",
+    eyebrow: "Nightfall Escape",
+    title: "Twilight Sunken Lounge",
+    span: "lg:col-span-3 aspect-[4/3] lg:aspect-auto lg:h-[230px]",
+  },
+  {
+    src: "/images/ambience/cozy-table-gathering.jpg",
+    alt: "Warm evening table gathering",
+    eyebrow: "Family Dining",
+    title: "Evening Table Gatherings",
+    span: "lg:col-span-3 aspect-[4/3] lg:aspect-auto lg:h-[230px]",
+  },
+  {
+    src: "/images/ambience/waterfront-terrace-night.jpg",
+    alt: "Waterfront terrace night view",
+    eyebrow: "Terrace View",
+    title: "Waterfront Night Terrace",
+    span: "lg:col-span-3 aspect-[4/3] lg:aspect-auto lg:h-[230px]",
+  },
+];
 
 export default function ExperienceSection() {
   const { settings } = useRestaurantData();
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-
-  const slowParallax = useTransform(scrollYProgress, [0, 1], [35, -35]);
-  const counterParallax = useTransform(scrollYProgress, [0, 1], [-25, 25]);
 
   return (
     <section
       id="experience"
-      ref={ref}
       className="relative bg-[#090807] text-[#F4EBDD] py-24 sm:py-32 overflow-hidden cinema-grain border-t border-[#C5A477]/15"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-16">
@@ -54,98 +120,7 @@ export default function ExperienceSection() {
           </div>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.75 }}
-            className="lg:col-span-7 relative rounded-2xl overflow-hidden border border-[#C5A477]/22 bg-[#17110E] min-h-[380px] sm:min-h-[480px] group"
-          >
-            <img
-              src="/images/ambience/pool-gazebo-day.jpg"
-              alt="Daytime poolside sunken gazebo dining pavilion"
-              loading="lazy"
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(9,8,7,0.08) 0%, rgba(9,8,7,0.88) 100%)",
-              }}
-            />
-            <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-4">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.24em] text-[#C5A477]">
-                  Exterior Courtyard
-                </p>
-                <h3 className="font-serif-display text-2xl sm:text-3xl text-[#F4EBDD] mt-1">
-                  Poolside Gazebos & Open Waters
-                </h3>
-              </div>
-              <span className="hidden sm:inline-block text-xs uppercase tracking-[0.2em] text-[#C5A477]">
-                350+ Dining Seats
-              </span>
-            </div>
-          </motion.div>
-
-          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
-            <motion.div
-              style={{ y: slowParallax }}
-              className="relative rounded-2xl overflow-hidden border border-[#C5A477]/22 bg-[#17110E] aspect-[16/10] group"
-            >
-              <img
-                src="/images/ambience/chandelier-banquet.jpg"
-                alt="Grand chandelier indoor dining and banquet hall"
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, transparent 35%, rgba(9,8,7,0.9) 100%)",
-                }}
-              />
-              <div className="absolute bottom-4 left-5 right-5">
-                <p className="text-[10px] uppercase tracking-[0.22em] text-[#C5A477]">
-                  Indoor Sanctuary
-                </p>
-                <p className="font-serif-editorial text-xl text-[#F4EBDD]">
-                  Grand Chandelier Hall & Private Suites
-                </p>
-              </div>
-            </motion.div>
-
-            <motion.div
-              style={{ y: counterParallax }}
-              className="relative rounded-2xl overflow-hidden border border-[#C5A477]/22 bg-[#17110E] aspect-[16/10] group"
-            >
-              <img
-                src="/images/ambience/venice-street-day.jpg"
-                alt="Venice street-themed outdoor patio and European architecture"
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, transparent 35%, rgba(9,8,7,0.9) 100%)",
-                }}
-              />
-              <div className="absolute bottom-4 left-5 right-5">
-                <p className="text-[10px] uppercase tracking-[0.22em] text-[#C5A477]">
-                  Via Venezia
-                </p>
-                <p className="font-serif-editorial text-xl text-[#F4EBDD]">
-                  European Arched Promenade & Live Bakery
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </div>
+        <ParticleMorphShowcase spaces={MERGED_SPACES} />
 
         <motion.div
           initial={{ opacity: 0, y: 24 }}
