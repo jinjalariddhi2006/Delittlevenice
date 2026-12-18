@@ -124,30 +124,10 @@ export default function ReviewsPage() {
   });
   const heroParallaxY = useTransform(heroProgress, [0, 1], [0, 48]);
 
-  const wallRef = useRef(null);
-  const { scrollYProgress: wallProgress } = useScroll({
-    target: wallRef,
-    offset: ["start end", "end start"],
-  });
-  const centerColumnY = useTransform(wallProgress, [0, 1], [28, -28]);
-  const sideColumnY = useTransform(wallProgress, [0, 1], [-16, 16]);
-
   const filteredReviews = useMemo(() => {
     if (activeFilter === "All") return reviews;
     return reviews.filter((r) => r.category === activeFilter);
   }, [reviews, activeFilter]);
-
-  const columns = useMemo(() => {
-    const col1 = [];
-    const col2 = [];
-    const col3 = [];
-    filteredReviews.forEach((rev, i) => {
-      if (i % 3 === 0) col1.push(rev);
-      else if (i % 3 === 1) col2.push(rev);
-      else col3.push(rev);
-    });
-    return [col1, col2, col3];
-  }, [filteredReviews]);
 
   const handleSubmitReview = (e) => {
     e.preventDefault();
@@ -315,12 +295,12 @@ export default function ReviewsPage() {
           </motion.div>
         </section>
 
-        {/* Scroll-Parallax 3-Column Guest Review Wall */}
-        <section ref={wallRef} className="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+        {/* Single-Column Scrolling Google Reviews Wall */}
+        <section className="max-w-4xl mx-auto px-5 sm:px-8 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#C5A477]/20 pb-6">
             <div>
               <p className="text-[11px] uppercase tracking-[0.26em] text-[#C5A477]">
-                Curated Guest Wall
+                Google Reviews & Guest Wall
               </p>
               <h2 className="font-serif-display text-3xl sm:text-4xl text-[#F4EBDD] mt-1">
                 Browse By Dining Experience
@@ -348,27 +328,10 @@ export default function ReviewsPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-            <motion.div style={{ y: sideColumnY }} className="space-y-6">
-              {columns[0].map((rev, idx) => (
-                <EditorialReviewCard key={rev.id} review={rev} index={idx} />
-              ))}
-            </motion.div>
-
-            <motion.div style={{ y: centerColumnY }} className="space-y-6">
-              {columns[1].map((rev, idx) => (
-                <EditorialReviewCard key={rev.id} review={rev} index={idx + 1} />
-              ))}
-            </motion.div>
-
-            <motion.div
-              style={{ y: sideColumnY }}
-              className="space-y-6 md:col-span-2 lg:col-span-1"
-            >
-              {columns[2].map((rev, idx) => (
-                <EditorialReviewCard key={rev.id} review={rev} index={idx + 2} />
-              ))}
-            </motion.div>
+          <div className="flex flex-col gap-6">
+            {filteredReviews.map((rev, idx) => (
+              <EditorialReviewCard key={rev.id} review={rev} index={idx} />
+            ))}
           </div>
         </section>
 
