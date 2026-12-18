@@ -117,7 +117,10 @@
 
 .marquee-group:hover .animate-marquee-left,
 .marquee-group:hover .animate-marquee-right,
-.marquee-group:hover .animate-marquee-up {
+.marquee-group:hover .animate-marquee-up,
+.marquee-group[data-paused="true"] .animate-marquee-left,
+.marquee-group[data-paused="true"] .animate-marquee-right,
+.marquee-group[data-paused="true"] .animate-marquee-up {
   animation-play-state: paused;
 }
 
