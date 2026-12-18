@@ -40,6 +40,7 @@ export default function AdminLayout() {
   const [alerts, setAlerts] = useState({ pendingReservations: 0, unreadMessages: 0 });
 
   useEffect(() => {
+    if (!supabase) return undefined;
     let active = true;
 
     async function loadAlerts() {

@@ -5,7 +5,7 @@ import {
   useState,
   useCallback,
 } from "react";
-import { supabase } from "../services/supabase/client";
+import { supabase, requireSupabase } from "../services/supabase/client";
 
 const AuthContext = createContext(null);
 
@@ -18,7 +18,7 @@ export function AuthProvider({ children }) {
   const [isRecoveryMode, setIsRecoveryMode] = useState(false);
 
   const verifyAdminAccess = useCallback(async (activeSession) => {
-    if (!activeSession?.user) {
+    if (!supabase || !activeSession?.user) {
       setIsAdmin(false);
       setAdminProfile(null);
       return { authorized: false, admin: null };
@@ -38,6 +38,11 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let mounted = true;
+
+    if (!supabase) {
+      setLoading(false);
+      return undefined;
+    }
 
     async function bootstrap() {
       try {
@@ -89,7 +94,8 @@ export function AuthProvider({ children }) {
   }, [verifyAdminAccess]);
 
   const signIn = async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const client = requireSupabase();
+    const { data, error } = await client.auth.signInWithPassword({
       email: email.trim(),
       password,
     });
@@ -97,7 +103,7 @@ export function AuthProvider({ children }) {
 
     const { authorized, admin } = await verifyAdminAccess(data.session);
     if (!authorized) {
-      await supabase.auth.signOut();
+      await client.auth.signOut();
       throw new Error(
         "Access denied. This account is not authorized as a De Little Venice administrator."
       );
@@ -110,7 +116,9 @@ export function AuthProvider({ children }) {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
     setSession(null);
     setUser(null);
     setIsAdmin(false);
@@ -119,20 +127,22 @@ export function AuthProvider({ children }) {
   };
 
   const sendPasswordReset = async (email) => {
+    const client = requireSupabase();
     const redirectTo = `${window.location.origin}/admin/login`;
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
       redirectTo,
     });
     if (error) throw error;
   };
 
   const updatePassword = async (newPassword) => {
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    const client = requireSupabase();
+    const { error } = await client.auth.updateUser({ password: newPassword });
     if (error) throw error;
     setIsRecoveryMode(false);
     const {
       data: { session: currentSession },
-    } = await supabase.auth.getSession();
+    } = await client.auth.getSession();
     if (currentSession) {
       await verifyAdminAccess(currentSession);
     }

@@ -5,11 +5,12 @@ import {
   useState,
   useCallback,
 } from "react";
-import { supabase } from "../services/supabase/client";
+import { supabase, isSupabaseConfigured } from "../services/supabase/client";
 import { getPublicMenuData } from "../services/menuService";
 import { getPublicGalleryImages } from "../services/galleryService";
 import { getRestaurantSettings } from "../services/settingsService";
 import { RESTAURANT_INFO } from "../data/restaurantData";
+import { getFallbackPublicData } from "../data/fallbackData";
 
 const DEFAULT_SETTINGS = {
   restaurant_name: RESTAURANT_INFO.name,
@@ -47,6 +48,16 @@ export function RestaurantDataProvider({ children }) {
   const [error, setError] = useState(null);
 
   const loadPublicData = useCallback(async () => {
+    if (!isSupabaseConfigured || !supabase) {
+      const fallback = getFallbackPublicData();
+      setCategories(fallback.categories);
+      setMenuItems(fallback.items);
+      setGalleryImages(fallback.galleryImages);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
     try {
       setError(null);
       const [menuData, galleryData, settingsData] = await Promise.all([
@@ -62,6 +73,12 @@ export function RestaurantDataProvider({ children }) {
         setSettings({ ...DEFAULT_SETTINGS, ...settingsData });
       }
     } catch (err) {
+      const fallback = getFallbackPublicData();
+      setCategories((prev) => (prev.length > 0 ? prev : fallback.categories));
+      setMenuItems((prev) => (prev.length > 0 ? prev : fallback.items));
+      setGalleryImages((prev) =>
+        prev.length > 0 ? prev : fallback.galleryImages
+      );
       setError(err.message || "Failed to load restaurant data.");
     } finally {
       setLoading(false);
@@ -70,6 +87,10 @@ export function RestaurantDataProvider({ children }) {
 
   useEffect(() => {
     loadPublicData();
+
+    if (!isSupabaseConfigured || !supabase) {
+      return undefined;
+    }
 
     // Realtime sync so admin updates reflect automatically on open public tabs
     const channel = supabase

@@ -1,4 +1,4 @@
-import { supabase } from "./supabase/client";
+import { supabase, requireSupabase } from "./supabase/client";
 import { parseGuestsCount } from "../utils/formatters";
 
 export const RESERVATION_STATUSES = [
@@ -43,7 +43,8 @@ export async function createPublicReservation(payload) {
   };
 
   // Do NOT chain .select() because public visitors cannot SELECT reservations under RLS
-  const { error } = await supabase.from("reservations").insert(record);
+  const client = requireSupabase();
+  const { error } = await client.from("reservations").insert(record);
   if (error) throw error;
 
   return record;

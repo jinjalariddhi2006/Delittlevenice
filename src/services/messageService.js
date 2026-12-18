@@ -1,4 +1,4 @@
-import { supabase } from "./supabase/client";
+import { supabase, requireSupabase } from "./supabase/client";
 
 export async function createPublicMessage(payload) {
   const name = (payload.customer_name || "").trim();
@@ -20,7 +20,8 @@ export async function createPublicMessage(payload) {
   }
 
   // Do NOT chain .select() because public visitors cannot read contact_messages under RLS
-  const { error } = await supabase.from("contact_messages").insert({
+  const client = requireSupabase();
+  const { error } = await client.from("contact_messages").insert({
     customer_name: name,
     email,
     phone: (payload.phone || "").trim(),
