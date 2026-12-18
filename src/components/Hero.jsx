@@ -1,8 +1,10 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import SplitButton from "./SplitButton";
+import { useRestaurantData } from "../context/RestaurantDataContext";
 
 export default function Hero() {
+  const { settings } = useRestaurantData();
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -13,6 +15,16 @@ export default function Hero() {
   const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.12]);
   const contentY = useTransform(scrollYProgress, [0, 1], [0, 75]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+
+  const heading = settings.homepage_heading || "Where Every Meal Becomes a Memory.";
+  const words = heading.trim().split(/\s+/);
+  const splitIdx = Math.max(1, Math.ceil(words.length / 2));
+  const topLine = words.slice(0, splitIdx).join(" ");
+  const bottomLine = words.slice(splitIdx).join(" ");
+
+  const hours = Array.isArray(settings.opening_hours)
+    ? settings.opening_hours
+    : [];
 
   return (
     <section
@@ -59,7 +71,7 @@ export default function Hero() {
               transition={{ duration: 0.7, delay: 0.12 }}
               className="text-[11px] uppercase tracking-[0.28em] text-[#C5A477]"
             >
-              Pure Vegetarian • Laskana, Surat
+              {settings.dietary_note || "Pure Vegetarian"} • Laskana, Surat
             </motion.p>
 
             <motion.h1
@@ -68,10 +80,12 @@ export default function Hero() {
               transition={{ duration: 0.9, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="font-serif-display text-4xl sm:text-6xl lg:text-7xl xl:text-[4.8rem] text-[#F4EBDD] leading-[1.06] tracking-[-0.015em]"
             >
-              Where Every Meal{" "}
-              <span className="block italic font-serif-editorial font-normal text-[#C5A477] mt-1">
-                Becomes a Memory.
-              </span>
+              {topLine}{" "}
+              {bottomLine && (
+                <span className="block italic font-serif-editorial font-normal text-[#C5A477] mt-1">
+                  {bottomLine}
+                </span>
+              )}
             </motion.h1>
 
             <motion.p
@@ -80,8 +94,7 @@ export default function Hero() {
               transition={{ duration: 0.85, delay: 0.38 }}
               className="text-sm sm:text-base lg:text-lg text-[#F4EBDD]/80 max-w-xl leading-relaxed"
             >
-              Dine beside tranquil illuminated waters in Surat — enjoying artisan Italian crusts,
-              creamy pastas, and sizzling pure-vegetarian platters under warm evening lanterns.
+              {settings.homepage_description}
             </motion.p>
           </div>
 
@@ -114,11 +127,17 @@ export default function Hero() {
           className="pt-14 flex items-center justify-between gap-6 border-t border-[#C5A477]/20"
         >
           <div className="flex flex-wrap items-center gap-6 text-[11px] uppercase tracking-[0.2em] text-[#F4EBDD]/70">
-            <span>Lunch 11:30 – 15:00</span>
-            <span className="hidden sm:inline text-[#C5A477]">•</span>
-            <span>Dinner 18:30 – 22:30</span>
-            <span className="hidden md:inline text-[#C5A477]">•</span>
-            <span className="hidden md:inline">4.3★ (2,145 Google Reviews)</span>
+            {hours.slice(0, 2).map((h, i) => (
+              <span key={i} className="inline-flex items-center gap-6">
+                <span>
+                  {h.label}: {h.time}
+                </span>
+                <span className="hidden sm:inline text-[#C5A477]">•</span>
+              </span>
+            ))}
+            <span className="hidden md:inline">
+              {settings.rating || 4.3}★ ({Number(settings.total_reviews || 2145).toLocaleString()} Google Reviews)
+            </span>
           </div>
 
           <a

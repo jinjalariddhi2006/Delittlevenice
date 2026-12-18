@@ -1,19 +1,41 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SLIDER_SHOWCASE } from "../data/restaurantData";
+import { useRestaurantData } from "../context/RestaurantDataContext";
+import { formatDishPrice } from "../utils/formatters";
 
 export default function FoodSliderSection() {
+  const { menuItems, categories } = useRestaurantData();
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
 
-  const count = SLIDER_SHOWCASE.length;
-  const current = SLIDER_SHOWCASE[index];
-  const nextItem = SLIDER_SHOWCASE[(index + 1) % count];
+  const slides = useMemo(() => {
+    const featured = menuItems.filter((it) => it.is_featured && it.image_url);
+    if (featured.length === 0) return SLIDER_SHOWCASE;
+
+    return featured.slice(0, 10).map((item) => {
+      const cat = categories.find((c) => c.id === item.category_id);
+      return {
+        id: item.id,
+        image: item.image_url,
+        tag: item.badge || cat?.name || "Signature Plate",
+        price: formatDishPrice(item),
+        title: item.name,
+        caption: item.description || "Prepared fresh in our pure-vegetarian kitchen.",
+      };
+    });
+  }, [menuItems, categories]);
+
+  const count = slides.length;
+  const safeIdx = count > 0 ? index % count : 0;
+  const current = slides[safeIdx];
+  const nextItem = slides[(safeIdx + 1) % count];
 
   const paginate = useCallback(
     (dir) => {
+      if (count <= 1) return;
       setDirection(dir);
       setIndex((prev) => (prev + dir + count) % count);
     },
@@ -21,15 +43,17 @@ export default function FoodSliderSection() {
   );
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || count <= 1) return;
     const timer = setInterval(() => paginate(1), 4500);
     return () => clearInterval(timer);
-  }, [paused, paginate]);
+  }, [paused, count, paginate]);
 
   const handleDragEnd = (_, info) => {
     if (info.offset.x < -55) paginate(1);
     else if (info.offset.x > 55) paginate(-1);
   };
+
+  if (!current) return null;
 
   return (
     <section
@@ -37,7 +61,6 @@ export default function FoodSliderSection() {
       className="relative bg-[#090807] text-[#F4EBDD] py-24 sm:py-32 overflow-hidden cinema-grain border-t border-[#C5A477]/15"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        {/* Header Row matching Reference 3 */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -59,7 +82,7 @@ export default function FoodSliderSection() {
 
           <div className="flex items-center gap-4">
             <span className="text-xs tracking-[0.22em] text-[#C5A477] tabular-nums">
-              {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+              {String(safeIdx + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -80,13 +103,11 @@ export default function FoodSliderSection() {
           </div>
         </motion.div>
 
-        {/* 75% Large Featured Dish + 25% Upcoming Card (Reference 3 Composition) */}
         <div
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           className="grid lg:grid-cols-12 gap-6 items-stretch"
         >
-          {/* 75% Primary Slide */}
           <div className="lg:col-span-9 relative h-[410px] sm:h-[520px] lg:h-[560px] overflow-hidden rounded-2xl border border-[#C5A477]/22 bg-[#17110E] shadow-[0_28px_70px_rgba(0,0,0,0.65)]">
             <AnimatePresence initial={false} custom={direction} mode="popLayout">
               <motion.div
@@ -115,14 +136,12 @@ export default function FoodSliderSection() {
                   }}
                 />
 
-                {/* Top Verified Price Tag */}
                 <div className="absolute top-6 right-6 pointer-events-none">
                   <span className="px-4 py-1.5 rounded-full bg-[#F4EBDD] text-[#090807] font-serif-editorial font-bold text-lg shadow-xl">
                     {current.price}
                   </span>
                 </div>
 
-                {/* Bottom Dish Copy */}
                 <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pointer-events-none">
                   <div className="max-w-xl">
                     <span className="inline-block text-[10px] uppercase tracking-[0.26em] text-[#C5A477] mb-2">
@@ -143,45 +162,45 @@ export default function FoodSliderSection() {
             </AnimatePresence>
           </div>
 
-          {/* 25% Upcoming Card */}
-          <button
-            onClick={() => paginate(1)}
-            className="hidden lg:flex lg:col-span-3 relative rounded-2xl overflow-hidden border border-[#C5A477]/20 bg-[#17110E] group text-left cursor-pointer"
-          >
-            <img
-              src={nextItem.image}
-              alt={nextItem.title}
-              className="w-full h-full object-cover opacity-55 group-hover:opacity-85 group-hover:scale-105 transition-all duration-700"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(9,8,7,0.35) 0%, rgba(9,8,7,0.95) 100%)",
-              }}
-            />
-            <div className="absolute inset-x-6 bottom-7 space-y-2">
-              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-[#C5A477]">
-                <span>Up Next →</span>
-                <span>{nextItem.price}</span>
+          {nextItem && (
+            <button
+              onClick={() => paginate(1)}
+              className="hidden lg:flex lg:col-span-3 relative rounded-2xl overflow-hidden border border-[#C5A477]/20 bg-[#17110E] group text-left cursor-pointer"
+            >
+              <img
+                src={nextItem.image}
+                alt={nextItem.title}
+                className="w-full h-full object-cover opacity-55 group-hover:opacity-85 group-hover:scale-105 transition-all duration-700"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(9,8,7,0.35) 0%, rgba(9,8,7,0.95) 100%)",
+                }}
+              />
+              <div className="absolute inset-x-6 bottom-7 space-y-2">
+                <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-[#C5A477]">
+                  <span>Up Next →</span>
+                  <span>{nextItem.price}</span>
+                </div>
+                <p className="font-serif-editorial text-2xl text-[#F4EBDD] leading-snug">
+                  {nextItem.title}
+                </p>
+                <p className="text-xs text-[#F4EBDD]/70 line-clamp-2">{nextItem.caption}</p>
               </div>
-              <p className="font-serif-editorial text-2xl text-[#F4EBDD] leading-snug">
-                {nextItem.title}
-              </p>
-              <p className="text-xs text-[#F4EBDD]/70 line-clamp-2">{nextItem.caption}</p>
-            </div>
-          </button>
+            </button>
+          )}
         </div>
 
-        {/* Pagination Indicator */}
         <div className="mt-7 flex items-center justify-center gap-2">
-          {SLIDER_SHOWCASE.map((item, i) => {
-            const active = i === index;
+          {slides.map((item, i) => {
+            const active = i === safeIdx;
             return (
               <button
                 key={item.id}
                 onClick={() => {
-                  setDirection(i > index ? 1 : -1);
+                  setDirection(i > safeIdx ? 1 : -1);
                   setIndex(i);
                 }}
                 aria-label={`Slide ${i + 1}: ${item.title}`}

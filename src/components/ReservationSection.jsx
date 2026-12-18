@@ -1,24 +1,58 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, Users, CheckCircle2, MapPin, Phone } from "lucide-react";
-import { DINING_ZONES, RESTAURANT_INFO } from "../data/restaurantData";
+import { DINING_ZONES } from "../data/restaurantData";
+import { useRestaurantData } from "../context/RestaurantDataContext";
+import { createPublicReservation } from "../services/reservationService";
+import { useToast } from "../context/ToastContext";
 import SplitButton from "./SplitButton";
 
 export default function ReservationSection() {
+  const { settings } = useRestaurantData();
+  const toast = useToast();
+
   const [zone, setZone] = useState(DINING_ZONES[0].name);
   const [shift, setShift] = useState("Dinner • 7:30 PM");
   const [guests, setGuests] = useState("4 Guests");
   const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [specialRequests, setSpecialRequests] = useState("");
   const [jain, setJain] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
-    setSubmitted(true);
+    setErrorMsg("");
+    setSubmitting(true);
+
+    try {
+      await createPublicReservation({
+        customer_name: name,
+        email,
+        phone,
+        reservation_date: date,
+        reservation_time: shift,
+        party_size: guests,
+        dining_zone: zone,
+        special_requests: specialRequests,
+        is_jain_requested: jain,
+      });
+      setSubmitted(true);
+      toast.success("Reservation request submitted!");
+    } catch (err) {
+      const msg = err.message || "Could not submit reservation request.";
+      setErrorMsg(msg);
+      toast.error(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  const hours = Array.isArray(settings.opening_hours) ? settings.opening_hours : [];
 
   return (
     <section
@@ -49,7 +83,6 @@ export default function ReservationSection() {
         </motion.div>
 
         <div className="grid lg:grid-cols-12 gap-8 items-stretch">
-          {/* Booking Form */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -65,8 +98,14 @@ export default function ReservationSection() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onSubmit={handleSubmit}
-                  className="space-y-6"
+                  className="space-y-5"
                 >
+                  {errorMsg && (
+                    <div className="p-3 rounded-xl bg-red-950/60 border border-red-400/40 text-xs text-red-200">
+                      {errorMsg}
+                    </div>
+                  )}
+
                   <div>
                     <label className="block text-[10px] uppercase tracking-[0.24em] text-[#C5A477] mb-3">
                       Select Dining Zone
@@ -148,10 +187,10 @@ export default function ReservationSection() {
                     </div>
                   </div>
 
-                  <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="grid sm:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-[10px] uppercase tracking-[0.22em] text-[#C5A477] mb-1.5">
-                        Guest Name
+                        Guest Name *
                       </label>
                       <input
                         type="text"
@@ -164,7 +203,7 @@ export default function ReservationSection() {
                     </div>
                     <div>
                       <label className="block text-[10px] uppercase tracking-[0.22em] text-[#C5A477] mb-1.5">
-                        Phone / WhatsApp
+                        Phone / WhatsApp *
                       </label>
                       <input
                         type="tel"
@@ -175,6 +214,31 @@ export default function ReservationSection() {
                         className="w-full px-4 py-2.5 rounded-xl bg-[#17110E] border border-[#C5A477]/25 text-xs text-[#F4EBDD] placeholder:text-[#D8C5A8]/40 focus:outline-none focus:border-[#C5A477]"
                       />
                     </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-[0.22em] text-[#C5A477] mb-1.5">
+                        Email (Optional)
+                      </label>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="guest@example.com"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#17110E] border border-[#C5A477]/25 text-xs text-[#F4EBDD] placeholder:text-[#D8C5A8]/40 focus:outline-none focus:border-[#C5A477]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-[0.22em] text-[#C5A477] mb-1.5">
+                      Special Requests (Occasion, Seating, Allergies)
+                    </label>
+                    <input
+                      type="text"
+                      value={specialRequests}
+                      onChange={(e) => setSpecialRequests(e.target.value)}
+                      placeholder="Anniversary table decoration, high chair, etc."
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#17110E] border border-[#C5A477]/25 text-xs text-[#F4EBDD] placeholder:text-[#D8C5A8]/40 focus:outline-none focus:border-[#C5A477]"
+                    />
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
@@ -192,7 +256,8 @@ export default function ReservationSection() {
 
                     <SplitButton
                       type="submit"
-                      label="Confirm Table Request"
+                      disabled={submitting}
+                      label={submitting ? "Submitting..." : "Confirm Table Request"}
                       variant="cream"
                       icon="plus"
                     />
@@ -208,7 +273,7 @@ export default function ReservationSection() {
                   <CheckCircle2 className="w-10 h-10 text-[#C5A477] mx-auto" />
                   <div>
                     <p className="text-[11px] uppercase tracking-[0.26em] text-[#C5A477]">
-                      Reservation Request Noted
+                      Reservation Request Received
                     </p>
                     <h3 className="font-serif-display text-3xl text-[#F4EBDD] mt-1">
                       Benvenuto, {name}
@@ -227,26 +292,34 @@ export default function ReservationSection() {
                       {guests}
                       {jain ? " (Jain Kitchen)" : ""}
                     </p>
+                    <p>
+                      <span className="text-[#C5A477] uppercase tracking-wider">Status:</span> Pending Reception Confirmation
+                    </p>
                   </div>
                   <p className="text-xs text-[#D8C5A8]/75 max-w-md mx-auto">
                     For immediate weekend confirmation, reach our reception directly at{" "}
-                    <a href="tel:+919687403000" className="text-[#C5A477] underline">
-                      +91 96874 03000
+                    <a
+                      href={`tel:${(settings.contact_number || "+919687403000").replace(/\s+/g, "")}`}
+                      className="text-[#C5A477] underline"
+                    >
+                      {settings.contact_number || "+91 96874 03000"}
                     </a>
                     .
                   </p>
                   <button
-                    onClick={() => setSubmitted(false)}
+                    onClick={() => {
+                      setSubmitted(false);
+                      setSpecialRequests("");
+                    }}
                     className="px-5 py-2 border border-[#C5A477]/35 text-[11px] uppercase tracking-[0.2em] text-[#F4EBDD] hover:bg-[#17110E] cursor-pointer"
                   >
-                    Modify Request
+                    New Reservation Request
                   </button>
                 </motion.div>
               )}
             </AnimatePresence>
           </motion.div>
 
-          {/* Direct Visit Card */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -276,26 +349,37 @@ export default function ReservationSection() {
               <div className="space-y-3 text-xs sm:text-sm text-[#D8C5A8]/85">
                 <div className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 text-[#C5A477] shrink-0 mt-0.5" />
-                  <p className="leading-relaxed">{RESTAURANT_INFO.address}</p>
+                  <p className="leading-relaxed">{settings.address}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="w-4 h-4 text-[#C5A477] shrink-0" />
                   <div className="flex flex-wrap gap-3">
-                    <a href="tel:+919687403000" className="hover:text-[#C5A477]">
-                      +91 96874 03000
+                    <a
+                      href={`tel:${(settings.contact_number || "+919687403000").replace(/\s+/g, "")}`}
+                      className="hover:text-[#C5A477]"
+                    >
+                      {settings.contact_number}
                     </a>
-                    <span className="text-[#C5A477]">•</span>
-                    <a href="tel:+919687404000" className="hover:text-[#C5A477]">
-                      +91 96874 04000
-                    </a>
+                    {settings.secondary_phone && (
+                      <>
+                        <span className="text-[#C5A477]">•</span>
+                        <a
+                          href={`tel:${settings.secondary_phone.replace(/\s+/g, "")}`}
+                          className="hover:text-[#C5A477]"
+                        >
+                          {settings.secondary_phone}
+                        </a>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#C5A477]/15 flex items-center justify-between text-xs text-[#D8C5A8]/75">
-              <span>{RESTAURANT_INFO.hours[0].time}</span>
-              <span>{RESTAURANT_INFO.hours[1].time}</span>
+            <div className="pt-4 border-t border-[#C5A477]/15 flex flex-wrap items-center justify-between gap-2 text-xs text-[#D8C5A8]/75">
+              {hours.slice(0, 2).map((h, i) => (
+                <span key={i}>{h.time}</span>
+              ))}
             </div>
           </motion.div>
         </div>

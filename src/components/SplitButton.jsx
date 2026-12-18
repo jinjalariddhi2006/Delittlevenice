@@ -8,6 +8,7 @@ export default function SplitButton({
   icon = "arrow",
   className = "",
   type,
+  disabled = false,
 }) {
   const Icon = icon === "plus" ? Plus : ArrowRight;
 
@@ -47,8 +48,9 @@ export default function SplitButton({
   return (
     <button
       type={type || "button"}
+      disabled={disabled}
       onClick={onClick}
-      className={`group inline-flex items-stretch transition-all duration-300 shadow-[0_12px_30px_rgba(0,0,0,0.4)] cursor-pointer ${baseStyles} ${className}`}
+      className={`group inline-flex items-stretch transition-all duration-300 shadow-[0_12px_30px_rgba(0,0,0,0.4)] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${baseStyles} ${className}`}
     >
       {content}
     </button>

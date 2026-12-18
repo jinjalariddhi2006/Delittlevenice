@@ -1,7 +1,9 @@
 import { motion } from "framer-motion";
 import { MapPin } from "lucide-react";
-import { RESTAURANT_INFO } from "../data/restaurantData";
+import { Link } from "react-router-dom";
 import SplitButton from "./SplitButton";
+import { useRestaurantData } from "../context/RestaurantDataContext";
+import { formatInstagramHandle } from "../utils/formatters";
 
 function InstagramIcon({ className = "w-4 h-4" }) {
   return (
@@ -23,12 +25,17 @@ function InstagramIcon({ className = "w-4 h-4" }) {
 }
 
 export default function Footer() {
+  const { settings } = useRestaurantData();
+  const hours = Array.isArray(settings.opening_hours) ? settings.opening_hours : [];
+  const instagramUrl =
+    settings.instagram_url || "https://www.instagram.com/delittlevenice/";
+  const instagramHandle = formatInstagramHandle(instagramUrl);
+
   return (
     <footer
       id="footer"
       className="relative bg-[#090807] text-[#F4EBDD] flex flex-col justify-between overflow-hidden cinema-grain border-t border-[#C5A477]/18"
     >
-      {/* Clean Espresso & Champagne Gold Ambient Glow (No Background Image) */}
       <div className="absolute inset-0 pointer-events-none">
         <div
           className="absolute inset-0"
@@ -46,7 +53,6 @@ export default function Footer() {
         />
       </div>
 
-      {/* Upper Reference-Inspired Callout Row */}
       <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 pt-24 pb-12">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -60,7 +66,7 @@ export default function Footer() {
               Dine With Us
             </p>
             <p className="text-xs text-[#D8C5A8]/80 mt-2 leading-relaxed">
-              {RESTAURANT_INFO.shortAddress}
+              {settings.short_address}
             </p>
           </div>
 
@@ -74,17 +80,17 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-3 flex md:justify-end">
-            <SplitButton
-              label="Reserve a Table"
-              href="#reserve"
-              variant="cream"
-              icon="plus"
-            />
+            <Link to="/contact#reserve">
+              <SplitButton
+                label="Reserve a Table"
+                variant="cream"
+                icon="plus"
+              />
+            </Link>
           </div>
         </motion.div>
       </div>
 
-      {/* Monumental Brand Centerpiece (Adapted from Reference Lockup) */}
       <motion.div
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -94,88 +100,99 @@ export default function Footer() {
       >
         <div className="w-24 h-24 sm:w-32 sm:h-32 lg:w-36 lg:h-36 rounded-full overflow-hidden border-2 border-[#F4EBDD]/75 bg-[#17110E] shadow-[0_0_50px_rgba(197,164,119,0.22)] shrink-0">
           <img
-            src="/logo.jpg"
-            alt="De Little Venice Crest"
+            src={settings.logo_url || "/logo.jpg"}
+            alt={`${settings.restaurant_name || "De Little Venice"} Crest`}
             className="w-full h-full object-cover scale-110"
           />
         </div>
 
         <p className="font-serif-display text-4xl sm:text-6xl lg:text-7xl xl:text-[5.4rem] tracking-[0.12em] uppercase text-[#F4EBDD]/92 text-center sm:text-left leading-none select-none">
-          DE LITTLE VENICE
+          {settings.restaurant_name || "DE LITTLE VENICE"}
         </p>
       </motion.div>
 
-      {/* Bottom Ledger Bar */}
       <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 pb-8 pt-6 space-y-6">
-        {/* Quick Nav + Hairline Motto + Social Icons */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#D8C5A8] tracking-wide">
-            <a href="#gallery-3d" className="hover:text-[#F4EBDD] transition-colors">
-              Gallery
-            </a>
-            <a href="#story" className="hover:text-[#F4EBDD] transition-colors">
-              Story
-            </a>
-            <a href="#showcase" className="hover:text-[#F4EBDD] transition-colors">
-              Showcase
-            </a>
-            <a href="#menu" className="hover:text-[#F4EBDD] transition-colors">
+            <Link to="/" className="hover:text-[#F4EBDD] transition-colors">
+              Home
+            </Link>
+            <Link to="/menu" className="hover:text-[#F4EBDD] transition-colors">
               Menu
-            </a>
-            <a href="#experience" className="hover:text-[#F4EBDD] transition-colors">
-              Atmosphere
-            </a>
-            <a href="#reserve" className="hover:text-[#F4EBDD] transition-colors">
-              Reserve
-            </a>
+            </Link>
+            <Link to="/gallery" className="hover:text-[#F4EBDD] transition-colors">
+              Gallery
+            </Link>
+            <Link to="/reviews" className="hover:text-[#F4EBDD] transition-colors">
+              Reviews
+            </Link>
+            <Link to="/about" className="hover:text-[#F4EBDD] transition-colors">
+              About
+            </Link>
+            <Link to="/contact" className="hover:text-[#F4EBDD] transition-colors">
+              Contact & Reserve
+            </Link>
           </div>
 
           <div className="flex items-center gap-4 w-full md:w-auto md:flex-1 max-w-md justify-center">
             <span className="h-px flex-1 bg-[#C5A477]/25" />
             <span className="text-[10px] uppercase tracking-[0.26em] text-[#D8C5A8]/80 whitespace-nowrap">
-              {RESTAURANT_INFO.motto}
+              {settings.motto}
             </span>
             <span className="h-px flex-1 bg-[#C5A477]/25" />
           </div>
 
           <div className="flex items-center gap-2.5">
             <a
-              href={RESTAURANT_INFO.instagramUrl}
+              href={instagramUrl}
               target="_blank"
               rel="noreferrer"
-              aria-label="Instagram @delittlevenice"
-              className="w-8 h-8 rounded-[3px] bg-[#F4EBDD] text-[#0B0908] hover:bg-[#C5A477] flex items-center justify-center transition-colors"
+              aria-label={`Instagram ${instagramHandle}`}
+              className="h-8 px-3 rounded-[3px] bg-[#F4EBDD] text-[#0B0908] hover:bg-[#C5A477] inline-flex items-center gap-2 text-xs font-medium tracking-wide transition-colors"
             >
-              <InstagramIcon className="w-4 h-4" />
+              <InstagramIcon className="w-4 h-4 shrink-0" />
+              <span>{instagramHandle}</span>
             </a>
-            <a
-              href={RESTAURANT_INFO.googleMapsUrl}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Google Maps Location"
-              className="w-8 h-8 rounded-[3px] bg-[#F4EBDD] text-[#0B0908] hover:bg-[#C5A477] flex items-center justify-center transition-colors"
-            >
-              <MapPin className="w-4 h-4" />
-            </a>
+            {settings.google_maps_url && (
+              <a
+                href={settings.google_maps_url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Google Maps Location"
+                className="w-8 h-8 rounded-[3px] bg-[#F4EBDD] text-[#0B0908] hover:bg-[#C5A477] flex items-center justify-center transition-colors"
+              >
+                <MapPin className="w-4 h-4" />
+              </a>
+            )}
           </div>
         </div>
 
-        {/* Address, Hours, Phones & Copyright */}
         <div className="pt-5 border-t border-[#C5A477]/15 flex flex-col lg:flex-row items-center justify-between gap-4 text-[10px] uppercase tracking-[0.18em] text-[#D8C5A8]/65 text-center lg:text-left">
           <p>
-            © {new Date().getFullYear()} {RESTAURANT_INFO.legalName}. ALL RIGHTS RESERVED.
+            © {new Date().getFullYear()} {settings.legal_name}. ALL RIGHTS RESERVED.
           </p>
           <p>
-            LUNCH 11:30 AM – 3:00 PM • DINNER 6:30 PM – 10:30 PM •{" "}
-            <a href="tel:+919687403000" className="hover:text-[#F4EBDD]">
-              +91 96874 03000
-            </a>{" "}
-            /{" "}
-            <a href="tel:+919687404000" className="hover:text-[#F4EBDD]">
-              +91 96874 04000
+            {hours.map((h) => `${h.label} ${h.time}`).join(" • ")} •{" "}
+            <a
+              href={`tel:${(settings.contact_number || "").replace(/\s+/g, "")}`}
+              className="hover:text-[#F4EBDD]"
+            >
+              {settings.contact_number}
             </a>
+            {settings.secondary_phone && (
+              <>
+                {" "}
+                /{" "}
+                <a
+                  href={`tel:${settings.secondary_phone.replace(/\s+/g, "")}`}
+                  className="hover:text-[#F4EBDD]"
+                >
+                  {settings.secondary_phone}
+                </a>
+              </>
+            )}
           </p>
-          <p>{RESTAURANT_INFO.shortAddress}</p>
+          <p>{settings.short_address}</p>
         </div>
       </div>
     </footer>

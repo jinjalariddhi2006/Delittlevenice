@@ -1,10 +1,23 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { STORY_CHAPTERS } from "../data/restaurantData";
+import { useRestaurantData } from "../context/RestaurantDataContext";
 
 export default function StorytellingSection() {
+  const { settings } = useRestaurantData();
   const [activeIdx, setActiveIdx] = useState(0);
-  const current = STORY_CHAPTERS[activeIdx];
+
+  const chapters = useMemo(() => {
+    if (!settings?.restaurant_intro) return STORY_CHAPTERS;
+    const intro = settings.restaurant_intro.trim();
+    const firstChar = intro.charAt(0).toUpperCase();
+    const restBody = intro.slice(1);
+    return STORY_CHAPTERS.map((ch, idx) =>
+      idx === 0 ? { ...ch, dropCap: firstChar, body: restBody } : ch
+    );
+  }, [settings?.restaurant_intro]);
+
+  const current = chapters[activeIdx] || chapters[0];
 
   const sectionRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -19,11 +32,9 @@ export default function StorytellingSection() {
       ref={sectionRef}
       className="relative bg-[#17110E] text-[#F4EBDD] py-24 sm:py-32 overflow-hidden cinema-grain border-t border-[#C5A477]/15"
     >
-      {/* Subtle architectural dark vertical seam inspired by Reference 2 */}
       <div className="hidden lg:block absolute inset-y-0 left-1/2 w-px bg-[#C5A477]/12 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
-        {/* Top Header */}
         <motion.div
           initial={{ opacity: 0, y: 22 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -42,15 +53,9 @@ export default function StorytellingSection() {
           </h2>
         </motion.div>
 
-        {/* Asymmetrical Museum Editorial Spread (Inspired by Reference Image 2) */}
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-          {/* Left Column: Arched Water-Reflection Anchor + Chapter Scrubber */}
           <div className="lg:col-span-5 space-y-8">
-            <motion.div
-              style={{ y: archY }}
-              className="relative mx-auto max-w-sm"
-            >
-              {/* Glowing Venetian Arch inspired by Panel A of Ref 2 */}
+            <motion.div style={{ y: archY }} className="relative mx-auto max-w-sm">
               <div className="relative aspect-[3/4] rounded-t-full rounded-b-lg overflow-hidden border border-[#C5A477]/35 shadow-[0_30px_70px_rgba(0,0,0,0.65)] bg-[#090807]">
                 <img
                   src="/images/ambience/golden-water-pods.jpg"
@@ -76,10 +81,9 @@ export default function StorytellingSection() {
               </div>
             </motion.div>
 
-            {/* Timeline / Milestone Scrubber inspired by Panel C of Ref 2 */}
             <div className="pt-4">
               <div className="relative flex items-center justify-between border-t border-[#C5A477]/25 pt-4">
-                {STORY_CHAPTERS.map((ch, idx) => {
+                {chapters.map((ch, idx) => {
                   const isActive = idx === activeIdx;
                   return (
                     <button
@@ -111,7 +115,6 @@ export default function StorytellingSection() {
             </div>
           </div>
 
-          {/* Right Column: Museum Wall Frame with Brass Picture-Light + Drop-Cap Narrative (Panel B of Ref 2) */}
           <div className="lg:col-span-7">
             <AnimatePresence mode="wait">
               <motion.div
@@ -122,7 +125,6 @@ export default function StorytellingSection() {
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="relative rounded-2xl bg-[#090807]/85 border border-[#C5A477]/22 p-6 sm:p-10 shadow-2xl"
               >
-                {/* Chapter Header */}
                 <div className="flex items-baseline justify-between gap-4 mb-8">
                   <div>
                     <p className="text-[11px] uppercase tracking-[0.24em] text-[#C5A477]">
@@ -133,13 +135,11 @@ export default function StorytellingSection() {
                     </h3>
                   </div>
                   <span className="text-xs text-[#8C7052] tabular-nums">
-                    0{activeIdx + 1} / 0{STORY_CHAPTERS.length}
+                    0{activeIdx + 1} / 0{chapters.length}
                   </span>
                 </div>
 
-                {/* Overhead Brass Gallery Picture-Light + Framed Image */}
                 <div className="relative mx-auto max-w-lg mb-8">
-                  {/* Slim brass gallery lamp bar */}
                   <div className="mx-auto w-36 h-[3px] rounded-full bg-gradient-to-r from-[#8C7052] via-[#F4EBDD] to-[#8C7052] mb-1 shadow-[0_6px_24px_rgba(197,164,119,0.55)]" />
                   <div
                     className="mx-auto w-56 h-5 -mb-3 pointer-events-none"
@@ -161,7 +161,6 @@ export default function StorytellingSection() {
                   </p>
                 </div>
 
-                {/* Editorial Drop-Cap Paragraph matching Reference 2 Panel B */}
                 <p className="text-sm sm:text-base text-[#F4EBDD]/85 leading-[1.85] max-w-2xl mx-auto">
                   <span className="float-left font-serif-display text-5xl sm:text-6xl leading-[0.82] pr-3 pt-1 text-[#C5A477]">
                     {current.dropCap}

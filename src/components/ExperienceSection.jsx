@@ -1,9 +1,10 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { RESTAURANT_INFO } from "../data/restaurantData";
 import SplitButton from "./SplitButton";
+import { useRestaurantData } from "../context/RestaurantDataContext";
 
 export default function ExperienceSection() {
+  const { settings } = useRestaurantData();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -20,7 +21,6 @@ export default function ExperienceSection() {
       className="relative bg-[#090807] text-[#F4EBDD] py-24 sm:py-32 overflow-hidden cinema-grain border-t border-[#C5A477]/15"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-16">
-        {/* Heading Row */}
         <motion.div
           initial={{ opacity: 0, y: 22 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -54,9 +54,7 @@ export default function ExperienceSection() {
           </div>
         </motion.div>
 
-        {/* Large Asymmetrical Editorial Photo Composition (No Repetitive Small Cards) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Large Feature Exterior & Pool Architecture */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -92,7 +90,6 @@ export default function ExperienceSection() {
             </div>
           </motion.div>
 
-          {/* Stacked Right Editorial Frames with Subtle Parallax */}
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
             <motion.div
               style={{ y: slowParallax }}
@@ -150,7 +147,6 @@ export default function ExperienceSection() {
           </div>
         </div>
 
-        {/* Lower Wide Panoramic Band */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -168,14 +164,14 @@ export default function ExperienceSection() {
           </div>
           <div className="md:col-span-5 p-6 sm:p-10 space-y-4">
             <p className="text-[10px] uppercase tracking-[0.26em] text-[#C5A477]">
-              Nightfall View • {RESTAURANT_INFO.rating}★ Rated
+              Nightfall View • {settings.rating || 4.3}★ Rated
             </p>
             <h3 className="font-serif-display text-2xl sm:text-3xl text-[#F4EBDD] leading-snug">
               An Illuminated Canal Escape in Surat
             </h3>
             <p className="text-xs sm:text-sm text-[#F4EBDD]/75 leading-relaxed">
-              Rated {RESTAURANT_INFO.rating}★ across{" "}
-              {RESTAURANT_INFO.totalReviews.toLocaleString()} Google reviews — designed for
+              Rated {settings.rating || 4.3}★ across{" "}
+              {Number(settings.total_reviews || 2145).toLocaleString()} Google reviews — designed for
               unhurried family dinners, couple evenings, and grand 700-guest celebrations.
             </p>
           </div>
